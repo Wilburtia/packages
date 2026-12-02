@@ -1,0 +1,94 @@
+name: Publish APT repository
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: wilburtia-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Wilburtia/packages'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+      APT_SIGNING_PASSPHRASE: ${{ secrets.APT_SIGNING_PASSPHRASE }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install repository build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes dpkg-dev gnupg
+          python3 -m venv "$RUNNER_TEMP/wilburtia-venv"
+          "$RUNNER_TEMP/wilburtia-venv/bin/pip" install --disable-pip-version-check --only-binary=:all: cryptography
+          echo "$RUNNER_TEMP/wilburtia-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Test repository builder
+        run: python -m unittest discover -s tests -v
+
+      - name: Build package indexes from signed OITUI releases
+        run: python scripts/build_repo.py --output _site --index index.html
+
+      - name: Sign APT repository metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${APT_SIGNING_KEY:-}" ]]; then
+            echo "Missing Actions secret APT_SIGNING_KEY. Add the repository's private OpenPGP key as a secret." >&2
+            exit 1
+          fi
+
+          export GNUPGHOME="$RUNNER_TEMP/wilburtia-gnupg"
+          install -d -m 700 "$GNUPGHOME"
+          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
+
+          fingerprint="$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')"
+          if [[ -z "$fingerprint" ]]; then
+            echo "No secret signing key was found in APT_SIGNING_KEY." >&2
+            exit 1
+          fi
+
+          gpg --batch --export "$fingerprint" > _site/apt.gpg
+          gpg --batch --armor --export "$fingerprint" > _site/apt.asc
+          gpg --batch --fingerprint "$fingerprint" > _site/KEY-FINGERPRINT.txt
+
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase "${APT_SIGNING_PASSPHRASE:-}" \
+            --local-user "$fingerprint" --digest-algo SHA256 \
+            --clearsign --output _site/InRelease _site/Release
+
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase "${APT_SIGNING_PASSPHRASE:-}" \
+            --local-user "$fingerprint" --armor --detach-sign \
+            --output _site/Release.gpg _site/Release
+
+          gpg --batch --verify _site/InRelease
+          gpg --batch --verify _site/Release.gpg _site/Release
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

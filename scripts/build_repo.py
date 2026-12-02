@@ -232,6 +232,7 @@ def write_release_metadata(site: Path) -> None:
         f"Valid-Until: {(now + dt.timedelta(days=7)).strftime('%a, %d %b %Y %H:%M:%S UTC')}",
         f"Architectures: {ARCHITECTURE}",
         "Description: Official Wilburtia APT repository",
+        "Components:",  # Sileo requires this field even for flat repositories.
     ]
     for field, algorithm in hash_algorithms:
         lines.append(f"{field}:")

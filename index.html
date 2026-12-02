@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="The official Wilburtia package repository for Sileo, Zebra, and compatible APT package managers.">
+  <title>Wilburtia Packages</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1220;
+      color: #edf4ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+      background: radial-gradient(ellipse at 50% 0%, #1c3557 0%, #0b1220 55%);
+    }
+    main {
+      width: min(100%, 720px);
+      border: 1px solid #30435e;
+      border-radius: 24px;
+      padding: clamp(24px, 5vw, 48px);
+      background: rgba(13, 24, 40, .92);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .35);
+    }
+    .eyebrow { color: #91bdf2; font-size: .82rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 10px 0; font-size: clamp(2rem, 6vw, 3.3rem); letter-spacing: -.04em; }
+    p { color: #b8c7da; line-height: 1.65; }
+    code { color: #dcecff; background: #182a42; border: 1px solid #30435e; border-radius: 7px; padding: 3px 7px; overflow-wrap: anywhere; }
+    .url { display: block; margin: 24px 0; padding: 15px 17px; border: 1px solid #385b82; border-radius: 12px; background: #102139; font-size: .96rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 30px; }
+    a.button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border: 1px solid #4779b0; border-radius: 10px; color: #f4f8ff; background: #1d4c7b; text-decoration: none; font-weight: 650; }
+    a.button.secondary { background: #15263c; border-color: #3a506c; }
+    a { color: #9bc9ff; }
+    .details { margin-top: 28px; padding-top: 20px; border-top: 1px solid #2a3b52; }
+    .details h2 { font-size: 1rem; margin-bottom: 8px; }
+    footer { margin-top: 28px; color: #8194ac; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Wilburtia · Official Package Repository</div>
+    <h1>Packages for iOS.</h1>
+    <p>The official APT repository for Wilburtia projects. Add this source to Sileo, Zebra, or another compatible package manager to browse and install published packages.</p>
+    <div class="url"><code>https://wilburtia.github.io/packages/</code></div>
+    <div class="actions">
+      <a class="button" href="sileo://source/https://wilburtia.github.io/packages/">Add to Sileo</a>
+      <a class="button secondary" href="zbra://sources/add/https://wilburtia.github.io/packages/">Add to Zebra</a>
+    </div>
+    <section class="details">
+      <h2>Repository signing key</h2>
+      <p>APT repository metadata is signed. Import the public key and verify its fingerprint before trusting the feed.</p>
+      <p><a href="apt.gpg">Binary key (apt.gpg)</a> · <a href="apt.asc">Armored key (apt.asc)</a> · <a href="KEY-FINGERPRINT.txt">Fingerprint</a></p>
+    </section>
+    <footer>
+      <p>Packages are built and maintained by Wilburt. Source code and release history: <a href="https://github.com/realtweety/Tellus-OITUI">Tellus / OITUI on GitHub</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -19,7 +19,7 @@ Stable package versions from signed releases are retained. Repeated package/vers
 
 ## Publishing and security
 
-`.github/workflows/publish.yml` builds the feed on demand and every six hours. It downloads public GitHub Release assets, verifies the raw Ed25519 signature of each source `SHA256SUMS` against the two public keys already trusted by Tellus, checks every package SHA-256, validates package metadata, then creates the APT indexes.
+`.github/workflows/publish.yml` currently builds the feed on demand. A scheduled refresh can be enabled after the first signed deployment is configured. It downloads public GitHub Release assets, verifies the raw Ed25519 signature of each source `SHA256SUMS` against the two public keys already trusted by Tellus, checks every package SHA-256, validates package metadata, then creates the APT indexes.
 
 The APT repository metadata is signed separately with OpenPGP. The workflow requires two repository Actions secrets:
 

@@ -62,7 +62,7 @@ class MetadataTests(unittest.TestCase):
             self.assertIn("\nSHA256:\n", release)
             self.assertIn("\nSHA512:\n", release)
             self.assertIn("Architectures: iphoneos-arm64", release)
-            self.assertNotIn("\nComponents:", release)
+            self.assertIn("\nComponents:\n", release)
 
 
 if __name__ == "__main__":
